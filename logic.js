@@ -1,16 +1,21 @@
 // Pure logic (no DOM) so it can be tested with `node test.mjs`.
 // To change your stack, edit ITEMS — order here is the order on screen.
 export const ITEMS = [
-  { id: 'isabgol', name: 'Isabgol', when: 'Morning, 30 min before breakfast',
-    tip: '1 tsp in a full glass of water, then drink one more glass. Keeps you full (fewer cravings = easier fat loss). Keep it ~2 h away from other supplements/medicines — fibre can reduce their absorption.' },
-  { id: 'creatine', name: 'Creatine', when: 'Same time every day (any time)',
-    tip: '3–5 g monohydrate daily, rest days too. Timing barely matters, consistency does. Drink plenty of water.' },
-  { id: 'gym', name: 'Gym', when: 'Your workout slot',
+  { id: 'preworkout', name: 'Pre-workout', when: '20–30 min before gym',
+    tip: 'Take it with water on an empty or light stomach. If it has caffeine, skip extra coffee before training. Rest day? Skip → "Rest day".' },
+  { id: 'gym', name: 'Gym', when: 'Morning workout',
     tip: 'Lift with progressive overload (add a rep or a bit of weight each week). This is what keeps muscle while you are in a calorie deficit. Planned rest day? Tap Skip → "Rest day" — it will not break your streak.' },
-  { id: 'whey', name: 'Whey', when: 'Within 1–2 h after gym',
-    tip: '1 scoop ≈ 25 g protein. Aim for ~1.6–2.2 g protein per kg body weight per day. On rest days use it to hit that target.' },
-  { id: 'fishoil', name: 'Fish oil', when: 'With lunch or dinner',
+  { id: 'isabgol', name: 'Isabgol', when: 'After gym, ~30 min before breakfast',
+    tip: '1 tsp in a full glass of water, then drink one more glass. Keeps you full (fewer cravings = easier fat loss). Keep it ~2 h away from other supplements/medicines — fibre can reduce their absorption.' },
+  // id stays 'whey' so earlier history is kept
+  { id: 'whey', name: 'Breakfast (whey)', when: 'After isabgol',
+    tip: 'Whey shake as breakfast: 1 scoop ≈ 25 g protein. Hungry? Add real food (eggs, oats, fruit). Skipping solid food is fine; skipping protein is not. Aim for ~1.6–2.2 g protein per kg body weight per day.' },
+  { id: 'creatine', name: 'Creatine', when: 'With breakfast (mix into the shake)',
+    tip: '3–5 g monohydrate daily, rest days too. Timing barely matters, consistency does — mixing it into your shake makes it automatic. Drink plenty of water.' },
+  { id: 'fishoil', name: 'Fish oil', when: 'With dinner',
     tip: 'Take with a meal that has some fat — absorbs better and avoids fishy burps.' },
+  { id: 'walk', name: 'Evening walk', when: 'After dinner, 15–30 min',
+    tip: 'A walk after dinner lowers the blood-sugar spike, helps digestion and adds easy fat-burning steps without hurting recovery.' },
   { id: 'magnesium', name: 'Magnesium', when: '30–60 min before bed',
     tip: 'Glycinate form is easiest on the stomach. Supports sleep and recovery — and sleep is where fat loss + muscle gain actually happens.' },
 ];
