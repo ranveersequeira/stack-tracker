@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stack">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Stack</title>
+<style>
+  :root { --bg:#0f1115; --card:#191c23; --line:#2a2f3a; --text:#e8eaef; --muted:#9aa1ad;
+          --done:#34c759; --delayed:#ff9f0a; --skipped:#8e8e93; --missed:#ff453a; --accent:#0a84ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 -apple-system, system-ui, sans-serif;
+         padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); -webkit-tap-highlight-color: transparent; }
+  main { max-width: 520px; margin: 0 auto; padding: 12px; }
+  header { padding: 8px 4px 12px; }
+  h1 { margin: 2px 0 8px; font-size: 26px; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+  .bar i { display:block; height:100%; background: var(--done); transition: width .3s; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .card.hi { border-color: var(--accent); }
+  .item.done { border-left: 4px solid var(--done); }
+  .item.delayed { border-left: 4px solid var(--delayed); }
+  .item.skipped, .item.missed { border-left: 4px solid var(--skipped); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grow { flex: 1; }
+  .muted { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .fire { font-size: 14px; color: var(--delayed); }
+  .good { color: var(--done); } .bad { color: var(--missed); }
+  .warn { margin-top: 8px; font-size: 14px; color: var(--delayed); }
+  .btns { display:flex; gap:8px; margin-top:10px; }
+  .b { flex:1; min-height:44px; border-radius:10px; border:1px solid var(--line); background:#232731; color:var(--text);
+       font:inherit; font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0 10px; }
+  .b.on { background: var(--accent); border-color: var(--accent); }
+  .b.wide { width: 100%; margin-top: 10px; }
+  .item.done .b.on { background: var(--done); border-color: var(--done); }
+  .item.delayed .b.on { background: var(--delayed); border-color: var(--delayed); }
+  .item.skipped .b.on { background: var(--skipped); border-color: var(--skipped); }
+  label { display:flex; flex-direction:column; font-size:14px; color:var(--muted); flex:1; min-width:0; margin-top: 8px; }
+  input[type=time], #rText { margin-top:4px; padding:10px; font:inherit; color:var(--text); background:#232731;
+       border:1px solid var(--line); border-radius:10px; width:100%; }
+  details { margin-top: 8px; font-size: 14px; color: var(--muted); }
+  summary { cursor: pointer; }
+  .dots { display:flex; gap:4px; margin-top:10px; }
+  .d { display:inline-block; width:14px; height:14px; border-radius:4px; background: var(--line); }
+  .d.done { background: var(--done); } .d.delayed { background: var(--delayed); }
+  .d.skipped { background: var(--skipped); } .d.missed { background: var(--missed); }
+  .d.pending { outline: 1px dashed var(--muted); background: transparent; } .d.none { opacity: .25; }
+  .legend { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:8px; }
+  .banner { width:100%; text-align:left; padding:12px 14px; margin-bottom:10px; border-radius:14px; font:inherit; font-size:15px;
+       background:#3a1d1b; color:#ffb4ab; border:1px solid var(--missed); cursor:pointer; }
+  dialog { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 16px; width: min(92vw, 420px); padding: 16px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h3 { margin: 0 0 12px; font-size: 17px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 12px; }
+  .chip { padding:10px 12px; border-radius:20px; border:1px solid var(--line); background:#232731; color:var(--text); font:inherit; font-size:14px; cursor:pointer; }
+  .chip.ok { border-color: var(--done); color: var(--done); }
+  menu { display:flex; gap:8px; padding:0; margin:12px 0 0; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="reasonDlg">
+  <form method="dialog">
+    <h3 id="rTitle"></h3>
+    <div class="chips" id="rChips"></div>
+    <input id="rText" placeholder="…or type your own reason" maxlength="120" autocomplete="off">
+    <menu><button class="b" value="ok">Save</button><button class="b" type="button" id="rCancel">Cancel</button></menu>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
