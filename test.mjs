@@ -17,8 +17,8 @@ assert.equal(streak(days, '2026-12-18', gymOk), 3, 'pending today keeps streak, 
 assert.equal(streak({ ...days, '2026-12-18': { items: { gym: { s: 'done' } } } }, '2026-12-18', gymOk), 4);
 assert.equal(streak(days, '2026-12-19', gymOk), 0, 'a fully missed day breaks it');
 
-const past = unmarkedPast(days, '2026-12-18', '2026-12-16', ['gym', 'whey']);
-assert.deepEqual(past, [{ date: '2026-12-16', id: 'whey' }]);
+const past = unmarkedPast(days, '2026-12-18', '2026-12-16', [{ id: 'gym' }, { id: 'whey' }, { id: 'walk', added: '2026-12-17' }]);
+assert.deepEqual(past, [{ date: '2026-12-16', id: 'whey' }, { date: '2026-12-17', id: 'walk' }], 'new item not flagged before it was added');
 
 assert.deepEqual(topReasons(days, '2026-12-18'), [['No time', 1]]);
 assert.equal(avgSleep(days, '2026-12-18'), 8);

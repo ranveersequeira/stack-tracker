@@ -38,11 +38,15 @@
        font:inherit; font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0 10px; }
   .b.on { background: var(--accent); border-color: var(--accent); }
   .b.wide { width: 100%; margin-top: 10px; }
+  .b.sm { flex: 0 0 44px; padding: 0; }
+  .b:disabled { opacity: .3; }
+  .plan-row { margin-top: 8px; }
+  details.card > summary { cursor: pointer; }
   .item.done .b.on { background: var(--done); border-color: var(--done); }
   .item.delayed .b.on { background: var(--delayed); border-color: var(--delayed); }
   .item.skipped .b.on { background: var(--skipped); border-color: var(--skipped); }
   label { display:flex; flex-direction:column; font-size:14px; color:var(--muted); flex:1; min-width:0; margin-top: 8px; }
-  input[type=time], #rText { margin-top:4px; padding:10px; font:inherit; color:var(--text); background:#232731;
+  input[type=time], #rText, #editPlan input { margin-top:4px; padding:10px; font:inherit; color:var(--text); background:#232731;
        border:1px solid var(--line); border-radius:10px; width:100%; }
   details { margin-top: 8px; font-size: 14px; color: var(--muted); }
   summary { cursor: pointer; }

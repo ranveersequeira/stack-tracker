@@ -1,5 +1,5 @@
 // Pure logic (no DOM) so it can be tested with `node test.mjs`.
-// To change your stack, edit ITEMS — order here is the order on screen.
+// Default plan. Once edited in the app, the user's list (data.items) is used instead.
 export const ITEMS = [
   { id: 'preworkout', name: 'Pre-workout', when: '20–30 min before gym',
     tip: 'Take it with water on an empty or light stomach. If it has caffeine, skip extra coffee before training. Rest day? Skip → "Rest day".' },
@@ -41,18 +41,18 @@ export const okEntry = e => e?.s === 'done' || e?.r === 'Rest day';
 
 // Consecutive ok days ending today; today not yet ok doesn't break the streak.
 export function streak(days, today, isOk) {
-  let k = isOk(days[today]) ? today : addDays(today, -1), n = 0;
-  while (isOk(days[k])) { n++; k = addDays(k, -1); }
+  let k = isOk(days[today], today) ? today : addDays(today, -1), n = 0;
+  while (isOk(days[k], k)) { n++; k = addDays(k, -1); }
   return n;
 }
 
-// Past days (since first use, max 7 back) with items never marked.
-export function unmarkedPast(days, today, start, ids, maxBack = 7) {
+// Past days (since first use / since the item was added, max 7 back) with items never marked.
+export function unmarkedPast(days, today, start, items, maxBack = 7) {
   const out = [];
   for (let i = maxBack; i >= 1; i--) {
     const k = addDays(today, -i);
     if (k < start) continue;
-    for (const id of ids) if (!days[k]?.items?.[id]) out.push({ date: k, id });
+    for (const { id, added } of items) if (!(added > k) && !days[k]?.items?.[id]) out.push({ date: k, id });
   }
   return out;
 }
