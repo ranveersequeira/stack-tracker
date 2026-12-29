@@ -85,6 +85,7 @@ function render() {
   const avg = avgSleep(data.days, today), reasons = topReasons(data.days, today);
   $('#app').innerHTML = `
     <header>
+      <a class="b wide" href="health.html">📈 Health history &amp; trends</a>
       <div class="muted">${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</div>
       <h1>${done}/${items.length} done today</h1>
       <div class="bar"><i style="width:${items.length ? done / items.length * 100 : 0}%"></i></div>

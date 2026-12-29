@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Stack — Health history</title>
+<style>
+  :root { color-scheme: dark; --bg:#0f1115; --card:#191c23; --line:#2a2f3a; --text:#e8eaef; --muted:#9aa1ad;
+          --accent:#0a84ff; --s1:#3987e5; --s2:#d95926; --good:#34c759; --warn:#ff9f0a; --bad:#ff6961; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 -apple-system, system-ui, sans-serif;
+         padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  main { max-width: 640px; margin: 0 auto; padding: 12px; }
+  a { color: #6aabf1; }
+  h1 { margin: 6px 4px 2px; font-size: 26px; } h2 { margin: 26px 4px 8px; font-size: 19px; } h3 { margin: 0; font-size: 17px; }
+  .muted { color: var(--muted); font-size: 14px; } header .muted { margin: 0 4px 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .num { font-size: 28px; font-weight: 650; margin-top: 4px; } .num small { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .tag { font-size: 13px; white-space: nowrap; border:1px solid currentColor; border-radius: 20px; padding: 1px 9px; }
+  .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .say { margin: 6px 0 0; font-size: 15px; }
+  .range { display:flex; gap:8px; position:sticky; top:0; z-index:2; background:var(--bg); padding: 8px 0; }
+  .b { flex:1; min-height:44px; border-radius:10px; border:1px solid var(--line); background:#232731; color:var(--text); font:inherit; font-size:15px;
+       display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0 10px; }
+  .b[aria-pressed=true], .b.on { background: #0a66cc; border-color: #0a66cc; }
+  .b:focus-within, button:focus-visible, summary:focus-visible, svg:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  details { margin-top: 10px; font-size: 15px; } summary { cursor: pointer; color: var(--muted); font-size: 14px; min-height: 24px; }
+  details p { margin: 8px 0; } ul, ol { margin: 6px 0; padding-left: 20px; } li { margin: 4px 0; }
+  .card.prio { color: inherit; border-left: 4px solid var(--warn); } .card.prio.bad { border-left-color: var(--bad); }
+  .chart { position: relative; margin-top: 8px; } svg { display:block; width:100%; height:auto; touch-action: pan-y; }
+  svg text { fill: var(--muted); font-size: 11px; } svg .end { fill: var(--text); font-weight: 600; font-size: 12px; }
+  .tip { position:absolute; bottom:100%; pointer-events:none; background:#2a2f3a; border-radius:8px; padding:6px 9px; font-size:13px; white-space:nowrap; }
+  .tip b { font-size: 14px; } .key { display:inline-block; width:12px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px; }
+  .dash { display:inline-block; width:16px; border-top:2px dashed var(--muted); vertical-align:middle; margin-right:5px; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:13px; color:var(--muted); margin-top:6px; }
+  .scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:14px; } th, td { text-align:left; padding:6px 8px 6px 0; border-bottom:1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="./">← Today</a>
+    <h1>Your health so far</h1>
+    <div class="muted" id="span"></div>
+  </header>
+  <div id="app"></div>
+  <section class="card">
+    <h3>Your data</h3>
+    <p class="muted">Stays in this browser only; nothing is uploaded. To refresh it, run <code>python3 build-health.py</code> on your computer, then load the <code>health-data.json</code> it writes.</p>
+    <div class="range"><label class="b">Load health-data.json<input type="file" id="file" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+    <button class="b" id="clear" hidden>Remove from this browser</button></div>
+  </section>
+  <p class="muted">Wearables estimate; they do not diagnose. Use this to spot trends, and see a doctor about anything that worries you.</p>
+</main>
+<script type="module" src="health.js"></script>
+</body>
+</html>
