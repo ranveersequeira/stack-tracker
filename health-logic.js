@@ -28,9 +28,13 @@ const S = {
   lipid: ['Lipid Assoc. of India', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11019331'], ada: ['ADA 2026', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183'],
 };
 
+const CUFF = 'Check your blood pressure with a real cuff', EASY = 'Take an easy week';
 const key = k => d => d[k];
 // 7 on a day with a real session, 0 on any other tracked day: the average is then "sessions per week".
-const lifts = d => (d.ex?.Strength >= 20 ? 7 : d.steps == null ? undefined : 0);
+const perWeek = kinds => d => (kinds.some(k => d.ex?.[k] >= 20) ? 7 : d.steps == null ? undefined : 0);
+const lifts = perWeek(['Strength']), cardio = perWeek(['Run', 'Racket sports', 'Hike', 'Cycling', 'Bike', 'HIIT', 'Skiing']);
+const CARDIO_HOW = ['Weeks 1–2: one or two easy 30–40 minute sessions where you can still talk.', 'Weeks 3–4: swap one for 4 × 2 minutes hard, with easy recovery between.',
+  'Weeks 5–12: build to 4 × 4 minutes hard, 3 minutes easy between.', 'Your racket sports count too. Expect a gain of about 2–4 VO₂ max points in 8–12 weeks.'];
 const level = (ok, near) => (ok ? 'good' : near ? 'warn' : 'bad');
 const trend = (s, small, up, down) => s.prev == null || Math.abs(s.now - s.prev) < small ? 'About the same as the four weeks before.' : s.now > s.prev ? up : down;
 
@@ -45,6 +49,11 @@ export const METRICS = [
     judge: s => [level(s.now >= 1.9, s.now >= 1), trend(s, .4, 'Up on the four weeks before. Keep this rhythm.', 'Down on the four weeks before.')],
     note: 'Counts sessions of 20 minutes or more that your watch recorded.', what: 'How many days a week you really lifted.', why: 'Lifting tells your body to keep muscle while you lose fat. Two sessions a week is the guideline minimum. One hard session can hold your gains through a busy week.',
     how: ['Fix two full-body days in your calendar (for example Monday and Thursday). A third is a bonus.', 'Aim for about 10 hard sets per muscle a week.', 'Busy week? Do one heavy session instead of none.', 'After a break, restart lighter. Lost strength comes back faster than it took to build.'], src: [S.acsm, S.keep] },
+  { id: 'cardio', title: 'Cardio', unit: 'sessions a week', type: 'bar', fmt: one, series: [{ name: 'sessions a week', get: cardio }], target: 2, targetLabel: 'goal 2 a week',
+    judge: s => [level(s.now >= 1.9, true), trend(s, .4, 'Up on the four weeks before. Keep this rhythm.', 'Down on the four weeks before.')],
+    note: 'Counts runs, rides, hikes, skiing, HIIT and racket sports of 20 minutes or more. Walks are left out because most are too gentle; a brisk one still does you good.',
+    what: 'Exercise that keeps your heart rate up for a while.', why: 'It builds your engine. Regular cardio lowers resting heart rate by about 3–6 beats over roughly 12 weeks at three sessions a week, and lifting alone did not do that in men.',
+    how: CARDIO_HOW, src: [S.endur, S.hiit, S.who] },
   { id: 'sleep', title: 'Sleep length', unit: 'hours a night', type: 'bar', fmt: one, series: [{ name: 'hours asleep', get: key('sleep') }], target: 7, targetLabel: 'at least 7 h',
     judge: s => { const low = s.vals.filter(v => v < 7).length; return [level(s.now >= 7, s.now >= 6), `${low} of the last ${s.vals.length} nights were under 7 hours. ${trend(s, .25, 'You are sleeping longer than the month before.', 'You are sleeping less than the month before.')}`]; },
     note: 'Watches tend to over-count sleep a little. Deep and REM minutes are left out because they are the least reliable figure and jump when you change device.',
@@ -74,7 +83,7 @@ export const METRICS = [
   { id: 'vo2', title: 'Cardio fitness (VO₂ max)', unit: 'ml/kg/min', type: 'line', last: true, fmt: one, series: [{ name: 'VO₂ max estimate', get: key('vo2') }],
     judge: s => { const stale = s.vals.length > 13 && s.vals.every(v => v === s.vals[0]); return ['warn', stale ? 'This has not moved at all for a month, so your watch is repeating an old estimate. Do an outdoor run with GPS to refresh it.' : trend(s, .5, 'Rising. Keep going.', 'Slipping a little. More cardio will turn it around.')]; },
     note: 'A watch can be off by up to about 10 points for one person. Follow the direction, not the number.', what: 'The most oxygen your body can use in hard exercise: your engine size.', why: 'A bigger engine makes hills, sport and long days easier. The US lab median for men in their 20s was 48 in 2015, and newer figures are a few points lower.',
-    how: ['Weeks 1–2: one or two easy 30–40 minute sessions where you can still talk.', 'Weeks 3–4: swap one for 4 × 2 minutes hard, with easy recovery between.', 'Weeks 5–12: build to 4 × 4 minutes hard, 3 minutes easy between.', 'Your racket sports count too. Expect a gain of about 2–4 points in 8–12 weeks.'], src: [S.vo2, S.vo2err, S.hiit] },
+    how: CARDIO_HOW, src: [S.vo2, S.vo2err, S.hiit] },
   { id: 'spo2', title: 'Oxygen while asleep', unit: '%', type: 'line', fmt: one, series: [{ name: 'Fitbit', get: key('spo2f') }, { name: 'Samsung', get: key('spo2s') }],
     judge: s => [s.now >= 95 ? 'good' : s.now >= 92 ? 'warn' : 'bad', s.now >= 95 ? 'The latest device shows an ordinary level.' : 'A bit low. Wear the band snugly for two weeks and see whether it repeats.'],
     note: 'If one brand reads low and the other normal over the same weeks, the device or fit is the likelier reason, but it is not proof.', what: 'How much oxygen your blood carries overnight.', why: 'Usually above 90% asleep. Repeated drops can be a sign of sleep apnoea, which also raises blood pressure and makes you tired.',
@@ -116,10 +125,10 @@ export function summary(days, m, extra) {
   return { ...s, level: lvl, text, when: m.last ? 'latest' : `average, last ${n} days` };
 }
 
-// "Do these first": medical checks, then recovery, then the habits furthest from their goal. Six at most.
+// "Do these first": medical checks, then recovery, then the habits furthest from their goal. Seven at most.
 export function priorities(data) {
   const out = [], by = Object.fromEntries(METRICS.map(m => [m.id, summary(data.days, m, data)])), M = Object.fromEntries(METRICS.map(m => [m.id, m]));
-  if (data.bp?.at(-1)?.level === 'HIGH') out.push({ level: 'bad', title: 'Check your blood pressure with a real cuff', src: [S.bp, S.cuff],
+  if (data.bp?.at(-1)?.level === 'HIGH') out.push({ level: 'bad', title: CUFF, src: [S.bp, S.cuff],
     because: 'Your Fitbit\'s latest monthly blood pressure trend says "High". It never measures pressure and can be wrong either way, so this is a reason to check, not a diagnosis.',
     how: ['Borrow or buy a validated upper-arm cuff. Take two readings each morning and evening for 7 days.', 'Ignore day 1 and average the rest. 135/85 or more: see a doctor. 130/80 or more: mention it at your next visit.',
       '180/120 or more: rest 5 minutes and repeat. Still that high? Contact a doctor straight away.', 'Chest pain, trouble breathing, weakness on one side, trouble speaking or seeing, or a sudden severe headache: get emergency help, whatever the reading.'] });
@@ -128,16 +137,26 @@ export function priorities(data) {
   if (/^present/i.test(blood?.value)) out.push({ level: 'warn', title: 'Ask a doctor about one lab result', src: [S.gut],
     because: `Your ${blood.date} stool report lists blood as present. Other results from that day may be reassuring, but they do not explain it. If you have already discussed it, ignore this.`,
     how: ['One non-urgent conversation is enough if it happened once. Take the report with you.', 'Go soon if it lasts three weeks, or comes with tummy pain, weight loss or a change in habit.', 'Black or dark red stool: get urgent advice. Heavy or non-stop bleeding: emergency.'] });
-  if (by.rhr && by.hrv && by.rhr.level !== 'good' && by.hrv.level !== 'good' || by.acwr?.now > 1.5) out.push({ level: 'warn', title: 'Take an easy week', src: M.acwr.src,
+  if (by.rhr && by.hrv && by.rhr.level !== 'good' && by.hrv.level !== 'good' || by.acwr?.now > 1.5) out.push({ level: 'warn', title: EASY, src: M.acwr.src,
     because: [by.rhr?.base != null && `Resting heart rate is ${Math.round(by.rhr.now)} this week against your usual ${Math.round(by.rhr.base)}.`, by.hrv?.base != null && `HRV is ${Math.round(by.hrv.now)} against ${Math.round(by.hrv.base)}.`, by.acwr?.now > 1.5 && `Recent training load is ${one(by.acwr.now)} times your usual.`].filter(Boolean).join(' '),
     how: ['Walk and lift light for 5–7 days, and sleep before midnight.', 'Go back to hard sessions when your resting heart rate is back near its usual level.', 'Fever, or still raised after two weeks? See a doctor.'] });
   const habits = [
-    ['steps', 'Raise your low-step days', by.steps && by.steps.now / 8000], ['lifts', 'Lift twice a week, every week', by.lifts && by.lifts.now / 2],
+    ['steps', 'Raise your low-step days', by.steps && by.steps.now / 8000], ['lifts', 'Lift twice a week, every week', by.lifts && by.lifts.now / 2], ['cardio', 'Add regular cardio', by.cardio && by.cardio.now / 2],
     ['sleep', 'Sleep at least 7 hours', by.sleep && by.sleep.now / 7], ['bed', 'Go to bed at a steadier time', by.bed && .75 / sd(by.bed.vals)],
     ['kg', 'Lose a little fat, slowly, and keep the muscle', by.kg && data.height && 23 / (by.kg.now / (data.height / 100) ** 2)],
-  ].filter(([id, , r]) => r && r < .97 && by[id].level !== 'good').sort((a, b) => a[2] - b[2]);
+  ].filter(([id, , r]) => r != null && r < .97 && by[id].level !== 'good').sort((a, b) => (b[0] === 'cardio') - (a[0] === 'cardio') || a[2] - b[2]); // cardio leads: it helps heart rate, blood pressure and fitness together
   for (const [id, title] of habits) out.push({ level: 'warn', title, because: `Now: ${M[id].fmt(by[id].now)} ${M[id].unit}. ${by[id].text}`, how: M[id].how.slice(0, 3), src: M[id].src });
-  return out.slice(0, 6);
+  return out.slice(0, 7);
+}
+
+// A practical week built from the guidelines above, not a tested programme.
+export const PLAN = { rows: [['Mon', 'Full-body strength, 45–60 min'], ['Tue', 'Easy cardio, 30–40 min, able to talk'], ['Wed', 'Walks only'], ['Thu', 'Full-body strength, 45–60 min'], ['Fri', 'Walks only'],
+  ['Sat', 'Weeks 1–2: easy cardio. Weeks 3–4: 4 × 2 min hard. Week 5 on: 4 × 4 min hard, 3 min easy between'], ['Sun', 'Easy walk or hike'], ['Daily', 'At least 5,000 steps, and the same wake-up time']], src: [S.acsm, S.who, S.hiit] };
+export function planNotes(data) {
+  const titles = priorities(data).map(p => p.title), out = [];
+  if (titles.includes(EASY)) out.push('Start this after your easy week. Until then, walk and lift light.');
+  if (titles.includes(CUFF)) out.push('Leave out the hard Saturday sets until your cuff average is known. If it is raised, ask a doctor before doing them.');
+  return [...out, 'Too busy? Keep the minimum: 5,000 steps, two lifts, one cardio session and a fixed wake-up time.', 'Stop and get medical help for chest pain, fainting or unusual breathlessness.'];
 }
 
 export const LAB_TIPS = { how: ['HbA1c: your average sugar over 2–3 months. Worth asking about if you are over BMI 23 with any other risk.', 'Full lipid profile: total cholesterol alone cannot show whether LDL, HDL or triglycerides are off.',

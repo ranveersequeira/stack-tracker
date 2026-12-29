@@ -1,4 +1,4 @@
-import { METRICS, buckets, summary, priorities, labRows, LAB_TIPS } from './health-logic.js';
+import { METRICS, buckets, summary, priorities, labRows, LAB_TIPS, PLAN, planNotes } from './health-logic.js';
 
 const KEY = 'stack-health-v1', RANGES = { '3 mo': 91, '6 mo': 182, '1 yr': 365, All: 0 };
 const $ = s => document.querySelector(s);
@@ -104,6 +104,9 @@ function render() {
     el('h2', {}, 'Do these first'),
     ...priorities(data).map((p, i) => el('section', { class: `card prio ${p.level}` }, el('h3', {}, `${i + 1}. ${p.title}`), el('p', { class: 'say' }, p.because),
       el('ul', {}, p.how.map(h => el('li', {}, h))), p.src && sources(p.src))),
+    el('h2', {}, 'Your weekly plan'),
+    el('section', { class: 'card' }, ...planNotes(data).map(t => el('p', { class: 'say' }, t)), table(['Day', 'What to do'], PLAN.rows),
+      el('p', { class: 'muted' }, 'A practical plan built from the guidelines, not a tested programme. Swap days to suit you, but keep a day between the two lifts.'), sources(PLAN.src)),
     el('h2', {}, 'Your trends'),
     el('div', { class: 'range', role: 'group', 'aria-label': 'Time range' }, Object.keys(RANGES).map(r => el('button', { class: 'b', 'aria-pressed': r === range, onclick: () => { range = r; const y = scrollY; render(); scrollTo(0, y); } }, r))),
     ...METRICS.map(m => metricCard(m, by, from)),
